@@ -10,7 +10,7 @@ from app.services.evaluation_service import EvaluationService
 from app.services.embedding_service import EmbeddingService
 from app.services.llm_service import LLMService
 from app.services.ats_compatibility_service import ATSCompatibilityChecker
-
+     
 def test_embedding_service():
     """Test embedding service functionality"""
     print("Testing Embedding Service...")

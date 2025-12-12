@@ -3,6 +3,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'your-secret-key-here'
     
@@ -11,8 +13,8 @@ class Config:
     if DB_URL:
         SQLALCHEMY_DATABASE_URI = DB_URL
     else:
-        # Use SQLite as fallback
-        SQLALCHEMY_DATABASE_URI = 'sqlite:///instance/database.db'
+        # Use SQLite as fallback with absolute path to avoid path issues
+        SQLALCHEMY_DATABASE_URI = 'sqlite:///' + os.path.join(BASE_DIR, 'instance', 'database.db')
     
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     

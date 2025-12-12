@@ -2,20 +2,32 @@ import re
 import nltk
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
-import spacy
 
-# Download NLTK data
-nltk.download('punkt')
-nltk.download('stopwords')
+# Make spaCy optional to avoid heavy build on environments without wheels
+try:
+    import spacy  # type: ignore
+except Exception:
+    spacy = None
 
 class TextNormalizer:
     def __init__(self):
+        # Ensure required NLTK datasets are present (download quietly if missing)
+        for resource in ["punkt", "stopwords"]:
+            try:
+                nltk.data.find(f"corpora/{resource}" if resource == "stopwords" else f"tokenizers/{resource}")
+            except LookupError:
+                nltk.download(resource, quiet=True)
+
         self.stop_words = set(stopwords.words('english'))
-        try:
-            self.nlp = spacy.load("en_core_web_sm")
-        except:
-            spacy.cli.download("en_core_web_sm")
-            self.nlp = spacy.load("en_core_web_sm")
+
+        # spaCy is not required for current methods; keep None if unavailable
+        self.nlp = None
+        if spacy is not None:
+            try:
+                self.nlp = spacy.load("en_core_web_sm")
+            except Exception:
+                # Skip automatic model download to avoid long installs; proceed without spaCy
+                self.nlp = None
 
     def clean_text(self, text: str) -> str:
         """Clean and normalize text"""

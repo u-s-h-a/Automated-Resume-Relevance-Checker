@@ -1,4 +1,8 @@
-import fitz  # PyMuPDF
+try:
+    import fitz  # PyMuPDF
+except Exception:
+    fitz = None
+from PyPDF2 import PdfReader
 import docx
 import docx2txt
 import os
@@ -8,11 +12,19 @@ class FileProcessor:
     @staticmethod
     def extract_text_from_pdf(file_path: str) -> Optional[str]:
         try:
-            text = ""
-            with fitz.open(file_path) as doc:
-                for page in doc:
-                    text += page.get_text()
-            return text
+            if fitz is not None:
+                text = ""
+                with fitz.open(file_path) as doc:
+                    for page in doc:
+                        text += page.get_text()
+                return text
+            # Fallback to PyPDF2
+            reader = PdfReader(file_path)
+            text_chunks = []
+            for page in reader.pages:
+                extracted = page.extract_text() or ""
+                text_chunks.append(extracted)
+            return "\n".join(text_chunks)
         except Exception as e:
             print(f"Error extracting PDF text: {e}")
             return None
